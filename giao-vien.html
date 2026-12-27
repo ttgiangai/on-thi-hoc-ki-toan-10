@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cài đặt kiểm tra — Ôn thi học kỳ môn Toán 10</title>
+<style>
+:root{--m:#1769C2;--chu:#1E1A1B}
+*{box-sizing:border-box}
+body{margin:0;background:color-mix(in srgb,var(--m) 13%,#fff);color:var(--chu);font:16px/1.5 "Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}
+.khung{max-width:760px;margin:0 auto;padding:0 16px 40px}
+.dau{background:linear-gradient(135deg,var(--m),color-mix(in srgb,var(--m) 88%,#000));color:#fff;padding:24px 0 20px}
+.dau h1{margin:0;font-size:clamp(1.3rem,3.4vw,1.8rem)}
+.dau p{margin:.35em 0 0;opacity:.92}
+.the{background:#fff;border:1px solid color-mix(in srgb,var(--m) 40%,#ddd);border-radius:14px;padding:18px;margin:16px 0}
+label{display:block;font-weight:600;margin:14px 0 4px}
+label:first-child{margin-top:0}
+select,input[type=text],input[type=number]{width:100%;font:inherit;padding:9px 12px;border:1px solid #bbb;border-radius:10px;background:#fff}
+fieldset{border:1px solid #ddd;border-radius:10px;margin:14px 0 0;padding:10px 14px}
+legend{font-weight:600;padding:0 6px}
+fieldset label{font-weight:400;margin:6px 0}
+.goi{font-size:.92rem;color:#445;margin:4px 0 0}
+.nutto{font:inherit;font-weight:700;color:#fff;background:#BA3A2C;border:0;border-radius:10px;padding:11px 20px;cursor:pointer;margin:16px 8px 0 0}
+.nutto:hover{filter:brightness(1.12)}
+.nutphu{background:var(--m)}
+#ket-qua{display:none}
+#link{word-break:break-all;background:#f2f6fb;border:1px dashed var(--m);border-radius:10px;padding:12px}
+#qr{margin:14px 0}
+#qr img,#qr canvas,#qr table{margin:0 auto}
+.luu-y{font-size:.94rem}
+.luu-y li{margin:5px 0}
+footer{text-align:center;color:#566;font-size:.93rem}
+footer a{color:var(--m)}
+</style>
+</head>
+<body>
+<header class="dau"><div class="khung">
+<h1>Cài đặt buổi kiểm tra</h1>
+<p>Ôn thi học kỳ môn Toán 10 · Dành cho giáo viên: tạo link kiểm tra gửi học sinh</p>
+</div></header>
+<main class="khung">
+<form class="the" id="cai-dat">
+  <label for="de">Đề kiểm tra</label>
+  <select id="de">
+    <option value="101">Đề mã 101</option>
+    <option value="201">Đề mã 201</option>
+    <option value="nn">Ngẫu nhiên từ ngân hàng câu hỏi (2 đề)</option>
+  </select>
+  <fieldset>
+    <legend>Chế độ làm bài</legend>
+    <label><input type="radio" name="chedo" value="goc"> Khóa đề gốc (mọi học sinh cùng thứ tự)</label>
+    <label><input type="radio" name="chedo" value="dao" checked> Khóa đảo thứ tự (xáo trộn câu, phương án, ý đúng/sai)</label>
+    <label><input type="radio" name="chedo" value="ngau-nhien"> Khóa đề ngẫu nhiên (mỗi học sinh một đề từ ngân hàng)</label>
+    <label><input type="radio" name="chedo" value="tu-chon"> Học sinh tự chọn cách làm</label>
+  </fieldset>
+  <label for="phut">Thời gian làm bài (phút)</label>
+  <input type="number" id="phut" value="90" min="1" max="600">
+  <label for="luotmax">Số lượt làm tối đa mỗi học sinh</label>
+  <select id="luotmax">
+    <option value="1" selected>1 lượt</option>
+    <option value="2">2 lượt</option>
+    <option value="3">3 lượt</option>
+    <option value="0">Không giới hạn</option>
+  </select>
+  <fieldset>
+    <legend>Điểm sau khi nộp</legend>
+    <label><input type="radio" name="diem" value="1"> Hiện điểm ngay cho học sinh</label>
+    <label><input type="radio" name="diem" value="0" checked> Ẩn điểm (chỉ báo đã nộp, điểm về bảng điểm của giáo viên)</label>
+  </fieldset>
+  <label for="buoi">Tên buổi kiểm tra</label>
+  <input type="text" id="buoi" maxlength="120" placeholder="Ví dụ: Kiểm tra học kỳ I — lớp 10A1">
+  <p class="goi">Tên này ghi vào bảng điểm để phân biệt các buổi.</p>
+  <label for="lop">Lớp gợi ý (điền sẵn cho học sinh)</label>
+  <input type="text" id="lop" maxlength="20" placeholder="Ví dụ: 10A1">
+  <button type="submit" class="nutto">Tạo link kiểm tra</button>
+</form>
+
+<section class="the" id="ket-qua">
+  <h2 style="margin-top:0">Link kiểm tra gửi học sinh</h2>
+  <p id="tom-tat"></p>
+  <p id="link"></p>
+  <button type="button" class="nutto nutphu" id="sao-chep">Sao chép link</button>
+  <a id="mo-thu" href="#" target="_blank" rel="noopener"><button type="button" class="nutto nutphu">Mở thử</button></a>
+  <div id="qr" aria-label="Mã QR của link kiểm tra"></div>
+  <p class="goi">Học sinh quét mã QR hoặc mở link, nhập họ tên và lớp rồi bắt đầu. Điểm gửi về bảng tính “Điểm ôn thi học kỳ Toán 10”.</p>
+</section>
+
+<section class="the luu-y">
+  <h2 style="margin-top:0">Lưu ý cho giáo viên</h2>
+  <ul>
+    <li>Chỉ gửi link kiểm tra này cho học sinh trong buổi kiểm tra; trang chủ ôn tập có Bài giảng và Luyện tập kèm lời giải.</li>
+    <li>Giới hạn lượt tính theo họ tên + lớp trên cùng thiết bị/trình duyệt. Học sinh đổi thiết bị hoặc xóa dữ liệu trình duyệt có thể làm lại, nên vẫn cần coi kiểm tra như thường.</li>
+    <li>Phần tự luận (3 điểm) giáo viên chấm riêng; điểm tự chấm tối đa 7, đúng/sai mỗi ý đúng 0,25 điểm.</li>
+    <li>Mỗi buổi kiểm tra nên đặt tên buổi riêng để lọc điểm trong bảng tính.</li>
+  </ul>
+</section>
+<footer><a href="index.html">← Về trang ôn tập</a></footer>
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+(function(){
+'use strict';
+var f=document.getElementById('cai-dat');
+function giaTriRadio(ten){var r=f.querySelector('input[name='+ten+']:checked');return r?r.value:''}
+f.addEventListener('submit',function(ev){
+  ev.preventDefault();
+  var de=document.getElementById('de').value;
+  var chedo=giaTriRadio('chedo');
+  if(de==='nn')chedo='ngau-nhien';
+  var phut=Math.min(600,Math.max(1,parseInt(document.getElementById('phut').value,10)||90));
+  var luotmax=document.getElementById('luotmax').value;
+  var diem=giaTriRadio('diem');
+  var buoi=document.getElementById('buoi').value.trim();
+  var lop=document.getElementById('lop').value.trim();
+  var tep='de/de-ma-'+(de==='201'?'201':'101')+'-lam-bai.html';
+  var q=new URLSearchParams({gv:'1',de:de,chedo:chedo,phut:String(phut),luotmax:luotmax,diem:diem});
+  if(buoi)q.set('buoi',buoi);
+  if(lop)q.set('lop',lop);
+  var link=new URL(tep+'?'+q.toString(),location.href).href;
+  var tenCheDo={goc:'đề gốc','dao':'đảo thứ tự','ngau-nhien':'đề ngẫu nhiên từ ngân hàng','tu-chon':'học sinh tự chọn'}[chedo];
+  document.getElementById('tom-tat').textContent=
+    (buoi?buoi+' · ':'')+(de==='nn'?'Ngân hàng câu hỏi':'Đề mã '+de)+' · '+tenCheDo+
+    ' · '+phut+' phút · '+(luotmax==='0'?'không giới hạn lượt':'tối đa '+luotmax+' lượt')+
+    ' · '+(diem==='1'?'hiện điểm ngay':'ẩn điểm');
+  document.getElementById('link').textContent=link;
+  document.getElementById('mo-thu').href=link;
+  var kq=document.getElementById('ket-qua');
+  kq.style.display='block';
+  var qr=document.getElementById('qr');qr.innerHTML='';
+  if(window.QRCode){new QRCode(qr,{text:link,width:220,height:220,correctLevel:QRCode.CorrectLevel.M})}
+  else{qr.textContent='(Không tải được thư viện mã QR — thầy cô dùng nút Sao chép link.)'}
+  kq.scrollIntoView({behavior:'smooth'});
+});
+document.getElementById('sao-chep').addEventListener('click',function(){
+  var link=document.getElementById('link').textContent,nut=this;
+  function xong(){nut.textContent='Đã sao chép ✓';setTimeout(function(){nut.textContent='Sao chép link'},2000)}
+  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(link).then(xong)}
+  else{
+    var ta=document.createElement('textarea');ta.value=link;document.body.appendChild(ta);
+    ta.select();try{document.execCommand('copy')}catch(e){}ta.remove();xong();
+  }
+});
+})();
+</script>
+</body>
+</html>
